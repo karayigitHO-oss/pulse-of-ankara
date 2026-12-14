@@ -90,19 +90,19 @@
 <div class="wrap">
   <header>
     <h1>The Pulse of Ankara: a listening prototype</h1>
-    <p class="lede">A prototype of the animated maps in Chapter 5 of my dissertation, which hears Ankara through the moments when the Ezan, the Islamic call to prayer, sounds across the city.</p>
+    <p class="lede">A prototype of the animated maps in Chapter 5 of my dissertation, which hears Ankara through the moments when the <i lang="tr">Ezan</i>, the Islamic call to prayer, sounds across the city.</p>
     <p class="by">Hakkı Ozan Karayiğit · PhD candidate, Geography and the Environment, Maxwell School, Syracuse University</p>
   </header>
 
   <div class="notice" role="note"><strong>Prototype.</strong> The layout below is schematic and the sound levels are illustrative. The dissertation version places each recorder, mosque, and loudspeaker on a georeferenced map of Ankara and draws every value from the recorded archive: eleven AudioMoth recorders at seventeen sites, about 320 days, July 2025 to July 2026.</div>
 
   <section aria-labelledby="map-h">
-    <h2 id="map-h">Listening to the city at the moment of the Ezan</h2>
-    <p class="sub">Choose a season and a prayer time (vakit), then press play. The window runs from fifteen minutes before the Ezan to fifteen minutes after it. Every recorder hears the same moment, so the city's four types of space can be compared second by second.</p>
+    <h2 id="map-h">Listening to the city at the moment of the <i lang="tr">Ezan</i></h2>
+    <p class="sub">Choose a season and a prayer time (<i lang="tr">vakit</i>), then press play. The window runs from fifteen minutes before the <i lang="tr">Ezan</i> to fifteen minutes after it. Every recorder hears the same moment, so the city's four types of space can be compared second by second.</p>
 
     <div class="controls">
       <div><span class="lbl">Season</span><span class="seg" id="seasonSeg" role="group" aria-label="Season"></span></div>
-      <div><span class="lbl">Vakit</span><span class="seg" id="vakitSeg" role="group" aria-label="Prayer time"></span></div>
+      <div><span class="lbl">Prayer time</span><span class="seg" id="vakitSeg" role="group" aria-label="Prayer time"></span></div>
     </div>
 
     <div class="stage">
@@ -122,7 +122,7 @@
       <aside class="panel" aria-live="off">
         <div class="readout">
           <div class="big" id="rel">−02:00</div>
-          <div class="status" id="status">Before the Ezan</div>
+          <div class="status" id="status">Before the <i lang="tr">Ezan</i></div>
         </div>
         <label class="ptitle" for="siteSel" style="display:block">Listening from</label>
         <select id="siteSel"></select>
@@ -138,12 +138,12 @@
         <div class="legend" id="legend"></div>
       </aside>
     </div>
-    <p class="howto">The rings around each recorder grow with its sound level. When the Ezan begins, the calls spread from each minaret's loudspeakers a few seconds apart, as they do in the recordings, where three or four minarets often start seconds apart and drift out of sync. Dashed lines mark the centralized broadcast that links the city's mosques to one central mosque.</p>
+    <p class="howto">The rings around each recorder grow with its sound level. When the <i lang="tr">Ezan</i> begins, the calls spread from each minaret's loudspeakers a few seconds apart, as they do in the recordings, where three or four minarets often start seconds apart and drift out of sync. Dashed lines mark the centralized broadcast that links the city's mosques to one central mosque.</p>
   </section>
 
   <section aria-labelledby="seasons-h">
     <h2 id="seasons-h">Chapter 5 in four seasons</h2>
-    <p class="sub">The chapter has four parts, one for each season of Ankara. Each part follows the five daily Ezan moments and the sounds that fill them across the city. Select a cell to load it in the map above.</p>
+    <p class="sub">The chapter has four parts, one for each season of Ankara. Each part follows the five daily <i lang="tr">Ezan</i> moments and the sounds that fill them across the city. Select a cell to load it in the map above.</p>
     <div class="grid" id="sgrid"></div>
   </section>
 
@@ -153,12 +153,12 @@
 
     <figure>
       <div class="card"><img src="img/ogle-window-2026-01-13.png" alt="Reaper session showing a thirty-minute recording around the Öğle Ezan on 13 January 2026, with machine-listening labels and the prayer-time marker" loading="lazy" width="1317" height="300"></div>
-      <figcaption>An Öğle window recorded on 13 January 2026 by one AudioMoth recorder. A pretrained audio classification model (PANNs) placed the labels along the top; the prayer-time marker (EZAN TIME Öğle) comes from Diyanet's calculation, not from listening. In a pilot on 208 hours from one site, the model ranked Ezan-like singing as the strongest sound in only 1 of 83 Ezan windows.</figcaption>
+      <figcaption>An <i lang="tr">Öğle</i> (noon) window recorded on 13 January 2026 by one AudioMoth recorder. A pretrained audio classification model (PANNs) placed the labels along the top; the prayer-time marker (<i lang="tr">EZAN</i> TIME <i lang="tr">Öğle</i>) comes from the calculation of Turkey's Presidency of Religious Affairs (<i lang="tr">Diyanet</i>), not from listening. In a pilot on 208 hours from one site, the model ranked <i lang="tr">Ezan</i>-like singing as the strongest sound in only 1 of 83 <i lang="tr">Ezan</i> windows.</figcaption>
     </figure>
 
     <figure>
       <div class="card scroll"><svg id="collage" viewBox="0 0 1000 420" style="min-width:640px;width:100%;height:auto;display:block" role="img" aria-label="Arrangement of the sound collage published with the Urban Geography article"></svg></div>
-      <figcaption>The arrangement of the sound collage published with "Studying the pulses of the city: religious time and sound as method," <em>Urban Geography</em> (2026), <a href="https://doi.org/10.1080/02723638.2026.2633172">doi.org/10.1080/02723638.2026.2633172</a>. Each row is one track of recordings that family members and friends made across Ankara in June and July 2024, placed by its time in the collage; the collage moves from dawn to night and ends with the sela recorded on the night of 15 July 2024. Drawn from the Reaper project file.</figcaption>
+      <figcaption>The arrangement of the sound collage published with "Studying the pulses of the city: religious time and sound as method," <em>Urban Geography</em> (2026), <a href="https://doi.org/10.1080/02723638.2026.2633172">doi.org/10.1080/02723638.2026.2633172</a>. Each row is one track of recordings that family members and friends made across Ankara in June and July 2024, placed by its time in the collage; the collage moves from dawn to night and ends with the <i lang="tr">sela</i> recorded on the night of 15 July 2024. Drawn from the Reaper project file.</figcaption>
     </figure>
   </section>
 
@@ -177,6 +177,8 @@
     return n;
   };
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const tr = w => `<i lang="tr">${w}</i>`;  // Turkish terms in italics
+  const EZ = tr("Ezan");
 
   /* ---------- schematic city ---------- */
   const TYPES = {
@@ -382,20 +384,20 @@
     let p = "";
     for (let i = 0; i < N; i += 3) p += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(LV[idx][i]).toFixed(1);
     el("path", { d: p, fill: "none", stroke: css("--sel"), "stroke-width": 1.4 }, spark);
-    [["−15", 0], ["Ezan", 900], ["+15 min", 1800]].forEach(([t, i]) => el("text", { x: x(i), y: H - 4, "text-anchor": i === 0 ? "start" : i === 1800 ? "end" : "middle", "font-size": 8.5, fill: css("--ink-3") }, spark).textContent = t);
+    [["−15", 0], ["Ezan", 900], ["+15 min", 1800]].forEach(([t, i]) => el("text", { x: x(i), y: H - 4, "text-anchor": i === 0 ? "start" : i === 1800 ? "end" : "middle", "font-size": 8.5, fill: css("--ink-3"), "font-style": i === 900 ? "italic" : "normal" }, spark).textContent = t);
     sparkCursor = el("line", { y1: P.t, y2: H - P.b, stroke: css("--ink"), "stroke-width": 1 }, spark);
     sparkCursor._x = x;
   }
 
   const barsEl = document.getElementById("bars");
   const compEl = document.getElementById("comp");
-  document.getElementById("legend").innerHTML = COMPS.map(c => `<span><i style="background:${c.c}"></i>${c.n}</span>`).join("");
+  document.getElementById("legend").innerHTML = COMPS.map(c => `<span><i style="background:${c.c}"></i>${c.k === "ezan" ? tr(c.n) : c.n}</span>`).join("");
 
   /* ---------- controls ---------- */
   function seg(id, items, get, set) {
     const host = document.getElementById(id);
     items.forEach((lab, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = lab;
       b.addEventListener("click", () => { set(i); sync(); });
       host.appendChild(b);
     });
@@ -404,19 +406,19 @@
   const speeds = [15, 30, 60];
   let speedIdx = 1;
   const syncSeason = seg("seasonSeg", SEASONS, () => season, i => { season = i; compute(); recomputeSel(); });
-  const syncVakit = seg("vakitSeg", VAKITS.map(v => v.k), () => vakit, i => { vakit = i; compute(); recomputeSel(); });
+  const syncVakit = seg("vakitSeg", VAKITS.map(v => tr(v.k)), () => vakit, i => { vakit = i; compute(); recomputeSel(); });
   const syncSpeed = seg("speedSeg", speeds.map(s => s + "×"), () => speedIdx, i => { speedIdx = i; });
 
   // season grid
   const sgrid = document.getElementById("sgrid");
   sgrid.appendChild(Object.assign(document.createElement("div"), { className: "h" }));
-  VAKITS.forEach(v => { const d = document.createElement("div"); d.className = "h"; d.innerHTML = `${v.k}<small>${v.g}</small>`; sgrid.appendChild(d); });
+  VAKITS.forEach(v => { const d = document.createElement("div"); d.className = "h"; d.innerHTML = `${tr(v.k)}<small>${v.g}</small>`; sgrid.appendChild(d); });
   const cells = [];
   SEASONS.forEach((s, si) => {
     const h = document.createElement("div"); h.className = "rowh"; h.textContent = s; sgrid.appendChild(h);
     VAKITS.forEach((v, vi) => {
       const b = document.createElement("button"); b.type = "button";
-      b.textContent = `${v.k}`; b.setAttribute("aria-label", `${s}, ${v.k}`);
+      b.innerHTML = tr(v.k); b.setAttribute("aria-label", `${s}, ${v.k}`);
       b.addEventListener("click", () => {
         season = si; vakit = vi; compute(); recomputeSel(); sync();
         tNow = -120; document.getElementById("map-h").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -454,10 +456,10 @@
     timeIn.value = Math.round(tNow);
     const dur = EZAN_DUR[vakit];
     const inEzan = tNow >= 0 && tNow <= dur + 9;
-    document.getElementById("tlabel").textContent = `${fmt(tNow)} · ${VAKITS[vakit].k}, ${SEASONS[season].toLowerCase()}`;
+    document.getElementById("tlabel").innerHTML = `${fmt(tNow)} · ${tr(VAKITS[vakit].k)}, ${SEASONS[season].toLowerCase()}`;
     document.getElementById("rel").textContent = fmt(tNow);
     const st = document.getElementById("status");
-    st.textContent = tNow < 0 ? "Before the Ezan" : inEzan ? "Ezan sounding" : "After the Ezan";
+    st.innerHTML = tNow < 0 ? `Before the ${EZ}` : inEzan ? `${EZ} sounding` : `After the ${EZ}`;
     st.className = "status" + (inEzan ? " on" : "");
 
     // level rings
@@ -540,9 +542,11 @@
   });
   const ly = TOP + rows.length * RH + 24;
   el("rect", { x: L, y: ly - 9, width: 12, height: 10, rx: 2, fill: css("--ezan") }, cs);
-  el("text", { x: L + 18, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs).textContent = "Ezan recording";
+  const lt1 = el("text", { x: L + 18, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs);
+  el("tspan", { "font-style": "italic" }, lt1).textContent = "Ezan"; lt1.appendChild(document.createTextNode(" recording"));
   el("rect", { x: L + 140, y: ly - 9, width: 12, height: 10, rx: 2, fill: css("--sel") }, cs);
-  el("text", { x: L + 158, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs).textContent = "Sela recording";
+  const lt2 = el("text", { x: L + 158, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs);
+  el("tspan", { "font-style": "italic" }, lt2).textContent = "Sela"; lt2.appendChild(document.createTextNode(" recording"));
   el("text", { x: R, y: ly, "text-anchor": "end", "font-size": 11.5, fill: css("--ink-3") }, cs).textContent = "Minutes into the collage · dates in 2024";
 })();
 </script>
