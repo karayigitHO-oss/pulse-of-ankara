@@ -61,6 +61,8 @@
   .grid{display:grid;grid-template-columns:120px repeat(5,minmax(0,1fr));gap:6px;max-width:900px}
   .grid .h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:4px 2px;align-self:end}
   .grid .h small{display:block;text-transform:none;letter-spacing:0;font-size:12px}
+  .tk{font-size:.88em;opacity:.85}
+  .grid .h .tk{display:block}
   .grid .rowh{font-family:var(--serif);font-size:17px;align-self:center}
   .grid button{font:inherit;font-size:13px;color:var(--ink-2);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 6px;cursor:pointer;text-align:center}
   .grid button:hover{border-color:var(--ezan);color:var(--ezan)}
@@ -73,6 +75,7 @@
   footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink-3)}
   footer a,figcaption a,header a{color:var(--ezan)}
   @media (max-width:880px){
+    .grid button .tk{display:block}
     .stage{grid-template-columns:minmax(0,1fr)}
     .scrub{flex-wrap:wrap}
     .grid{grid-template-columns:76px repeat(5,minmax(0,1fr))}
@@ -83,6 +86,9 @@
     .wrap{padding:22px 16px 44px}
     .seg button{padding:7px 9px;font-size:13px}
     .grid .h small{display:none}
+    .grid .h{text-transform:none;letter-spacing:0;font-size:11.5px;padding:4px 0;text-align:center}
+    #vakitSeg button{padding:6px 7px;line-height:1.25}
+    #vakitSeg button .tk{display:block;font-size:11px}
   }
 </style>
 </head>
@@ -152,8 +158,8 @@
     <p class="sub">Two views of the working material behind these maps.</p>
 
     <figure>
-      <div class="card"><img src="img/ogle-window-2026-01-13.png" alt="Reaper session showing a thirty-minute recording around the Öğle Ezan on 13 January 2026, with machine-listening labels and the prayer-time marker" loading="lazy" width="1317" height="300"></div>
-      <figcaption>An <i lang="tr">Öğle</i> (noon) window recorded on 13 January 2026 by one AudioMoth recorder. A pretrained audio classification model (PANNs) placed the labels along the top; the prayer-time marker (<i lang="tr">EZAN</i> TIME <i lang="tr">Öğle</i>) comes from the calculation of Turkey's Presidency of Religious Affairs (<i lang="tr">Diyanet</i>), not from listening. In a pilot on 208 hours from one site, the model ranked <i lang="tr">Ezan</i>-like singing as the strongest sound in only 1 of 83 <i lang="tr">Ezan</i> windows.</figcaption>
+      <div class="card"><img src="img/ogle-window-2026-01-13.png" alt="Reaper session showing a thirty-minute recording around the Dhuhr (Öğle) Ezan on 13 January 2026, with machine-listening labels and the prayer-time marker" loading="lazy" width="1317" height="300"></div>
+      <figcaption>A <i lang="ar-Latn">Dhuhr</i> (<i lang="tr">Öğle</i>) window, at noon, recorded on 13 January 2026 by one AudioMoth recorder. A pretrained audio classification model (PANNs) placed the labels along the top; the prayer-time marker (<i lang="tr">EZAN</i> TIME <i lang="tr">Öğle</i>) comes from the calculation of Turkey's Presidency of Religious Affairs (<i lang="tr">Diyanet</i>), not from listening. In a pilot on 208 hours from one site, the model ranked <i lang="tr">Ezan</i>-like singing as the strongest sound in only 1 of 83 <i lang="tr">Ezan</i> windows.</figcaption>
     </figure>
 
     <figure>
@@ -281,9 +287,13 @@
   /* ---------- illustrative sound model ---------- */
   const SEASONS = ["Winter", "Spring", "Summer", "Autumn"];
   const VAKITS = [
-    { k: "Sabah",  g: "dawn" }, { k: "Öğle", g: "noon" }, { k: "İkindi", g: "afternoon" },
-    { k: "Akşam", g: "sunset" }, { k: "Yatsı", g: "night" }
+    { a: "Fajr",    k: "Sabah",  g: "dawn" },   { a: "Dhuhr", k: "Öğle",  g: "noon" },
+    { a: "Asr",     k: "İkindi", g: "afternoon" },
+    { a: "Maghrib", k: "Akşam",  g: "sunset" }, { a: "Isha",  k: "Yatsı", g: "night" }
   ];
+  // Arabic name, Turkish name in parentheses, both italic
+  const vname = v => `<i lang="ar-Latn">${v.a}</i> <span class="tk">(${tr(v.k)})</span>`;
+  const vtext = v => `${v.a} (${v.k})`;
   const COMPS = [
     { k: "ezan", n: "Ezan", c: css("--ezan") },
     { k: "traffic", n: "Traffic", c: css("--traffic") },
@@ -406,19 +416,19 @@
   const speeds = [15, 30, 60];
   let speedIdx = 1;
   const syncSeason = seg("seasonSeg", SEASONS, () => season, i => { season = i; compute(); recomputeSel(); });
-  const syncVakit = seg("vakitSeg", VAKITS.map(v => tr(v.k)), () => vakit, i => { vakit = i; compute(); recomputeSel(); });
+  const syncVakit = seg("vakitSeg", VAKITS.map(vname), () => vakit, i => { vakit = i; compute(); recomputeSel(); });
   const syncSpeed = seg("speedSeg", speeds.map(s => s + "×"), () => speedIdx, i => { speedIdx = i; });
 
   // season grid
   const sgrid = document.getElementById("sgrid");
   sgrid.appendChild(Object.assign(document.createElement("div"), { className: "h" }));
-  VAKITS.forEach(v => { const d = document.createElement("div"); d.className = "h"; d.innerHTML = `${tr(v.k)}<small>${v.g}</small>`; sgrid.appendChild(d); });
+  VAKITS.forEach(v => { const d = document.createElement("div"); d.className = "h"; d.innerHTML = `${vname(v)}<small>${v.g}</small>`; sgrid.appendChild(d); });
   const cells = [];
   SEASONS.forEach((s, si) => {
     const h = document.createElement("div"); h.className = "rowh"; h.textContent = s; sgrid.appendChild(h);
     VAKITS.forEach((v, vi) => {
       const b = document.createElement("button"); b.type = "button";
-      b.innerHTML = tr(v.k); b.setAttribute("aria-label", `${s}, ${v.k}`);
+      b.innerHTML = vname(v); b.setAttribute("aria-label", `${s}, ${vtext(v)}`);
       b.addEventListener("click", () => {
         season = si; vakit = vi; compute(); recomputeSel(); sync();
         tNow = -120; document.getElementById("map-h").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -456,7 +466,7 @@
     timeIn.value = Math.round(tNow);
     const dur = EZAN_DUR[vakit];
     const inEzan = tNow >= 0 && tNow <= dur + 9;
-    document.getElementById("tlabel").innerHTML = `${fmt(tNow)} · ${tr(VAKITS[vakit].k)}, ${SEASONS[season].toLowerCase()}`;
+    document.getElementById("tlabel").innerHTML = `${fmt(tNow)} · ${vname(VAKITS[vakit])}, ${SEASONS[season].toLowerCase()}`;
     document.getElementById("rel").textContent = fmt(tNow);
     const st = document.getElementById("status");
     st.innerHTML = tNow < 0 ? `Before the ${EZ}` : inEzan ? `${EZ} sounding` : `After the ${EZ}`;
