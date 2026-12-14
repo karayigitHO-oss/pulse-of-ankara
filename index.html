@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pulse of Ankara: listening prototype</title>
+<meta name="description" content="A prototype of the animated listening maps in Chapter 5 of Hakkı Ozan Karayiğit's dissertation, The Pulse of Ankara (Syracuse University).">
+<style>
+  :root{
+    --paper:#f5f2ea; --card:#fbf9f4; --ink:#1f1d1a; --ink-2:#5b5750; --ink-3:#8a857b;
+    --rule:#d9d3c5; --zone:#ebe5d6; --zone-2:#e4ddcb; --road:#d3cbb8;
+    --ezan:#0e6b6b; --ezan-soft:rgba(14,107,107,.16);
+    --moth:#2f6f45; --sel:#c0561c; --sel-soft:rgba(192,86,28,.14);
+    --traffic:#7a6f9b; --voices:#c49a2c; --work:#8a5a44; --birds:#5f8f5a;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 56px}
+  header h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+  header p.lede{font-size:17px;color:var(--ink-2);max-width:760px;margin:0 0 6px}
+  header p.by{font-size:14px;color:var(--ink-3);margin:0}
+  .notice{margin:22px 0 28px;padding:12px 16px;border-left:3px solid var(--sel);background:var(--sel-soft);font-size:14px;color:var(--ink);max-width:860px}
+  h2{font-family:var(--serif);font-weight:600;font-size:23px;margin:44px 0 6px}
+  .sub{color:var(--ink-2);font-size:15px;margin:0 0 18px;max-width:780px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:0 0 14px}
+  .seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--card)}
+  .seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:7px 12px;cursor:pointer;color:var(--ink-2)}
+  .seg button+button{border-left:1px solid var(--rule)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .seg button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+  .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-right:8px}
+  .btn{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:8px;padding:7px 14px;cursor:pointer;min-width:84px}
+  select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink)}
+  .stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+  .mapcard,.panel,.card{background:var(--card);border:1px solid var(--rule);border-radius:12px}
+  .mapcard{padding:8px;position:relative}
+  .mapcard svg{display:block;width:100%;height:auto}
+  .scrub{display:flex;align-items:center;gap:12px;padding:6px 8px 4px}
+  .scrub input{flex:1;accent-color:var(--ezan)}
+  .scrub .t{font-variant-numeric:tabular-nums;font-size:14px;min-width:150px;text-align:right;color:var(--ink-2)}
+  .panel{padding:16px 16px 12px}
+  .readout{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+  .readout .big{font-family:var(--serif);font-size:30px;font-variant-numeric:tabular-nums}
+  .status{font-size:13px;padding:2px 8px;border-radius:999px;background:#ebe6da;color:var(--ink-2);white-space:nowrap}
+  .status.on{background:var(--ezan);color:#fff}
+  .ptitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:14px 0 6px}
+  .bars{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:12.5px}
+  .bars .nm{color:var(--ink-2);white-space:nowrap}
+  .bars .nm.sel{color:var(--sel);font-weight:600}
+  .bars .tr{height:9px;background:#ece7db;border-radius:5px;position:relative;overflow:hidden}
+  .bars .fl{position:absolute;left:0;top:0;bottom:0;background:#a8a293;border-radius:5px}
+  .bars .fl.sel{background:var(--sel)}
+  .bars .v{font-variant-numeric:tabular-nums;color:var(--ink-3);text-align:right;min-width:62px}
+  .comp{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ece7db}
+  .comp span{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .howto{font-size:14px;color:var(--ink-2);max-width:860px;margin:14px 0 0}
+  .grid{display:grid;grid-template-columns:120px repeat(5,minmax(0,1fr));gap:6px;max-width:900px}
+  .grid .h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:4px 2px;align-self:end}
+  .grid .h small{display:block;text-transform:none;letter-spacing:0;font-size:12px}
+  .grid .rowh{font-family:var(--serif);font-size:17px;align-self:center}
+  .grid button{font:inherit;font-size:13px;color:var(--ink-2);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 6px;cursor:pointer;text-align:center}
+  .grid button:hover{border-color:var(--ezan);color:var(--ezan)}
+  .grid button[aria-current="true"]{background:var(--ezan);border-color:var(--ezan);color:#fff}
+  figure{margin:0 0 30px}
+  figure .card{padding:10px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto;border-radius:6px}
+  figcaption{font-size:14px;color:var(--ink-2);margin-top:8px;max-width:860px}
+  .scroll{overflow-x:auto}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink-3)}
+  footer a,figcaption a,header a{color:var(--ezan)}
+  @media (max-width:880px){
+    .stage{grid-template-columns:minmax(0,1fr)}
+    .scrub{flex-wrap:wrap}
+    .grid{grid-template-columns:76px repeat(5,minmax(0,1fr))}
+    .grid button{padding:10px 2px;font-size:12px}
+    .scrub .t{min-width:0;flex-basis:100%;text-align:left}
+  }
+  @media (max-width:520px){
+    .wrap{padding:22px 16px 44px}
+    .seg button{padding:7px 9px;font-size:13px}
+    .grid .h small{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Pulse of Ankara: a listening prototype</h1>
+    <p class="lede">A prototype of the animated maps in Chapter 5 of my dissertation, which hears Ankara through the moments when the Ezan, the Islamic call to prayer, sounds across the city.</p>
+    <p class="by">Hakkı Ozan Karayiğit · PhD candidate, Geography and the Environment, Maxwell School, Syracuse University</p>
+  </header>
+
+  <div class="notice" role="note"><strong>Prototype.</strong> The layout below is schematic and the sound levels are illustrative. The dissertation version places each recorder, mosque, and loudspeaker on a georeferenced map of Ankara and draws every value from the recorded archive: eleven AudioMoth recorders at seventeen sites, about 320 days, July 2025 to July 2026.</div>
+
+  <section aria-labelledby="map-h">
+    <h2 id="map-h">Listening to the city at the moment of the Ezan</h2>
+    <p class="sub">Choose a season and a prayer time (vakit), then press play. The window runs from fifteen minutes before the Ezan to fifteen minutes after it. Every recorder hears the same moment, so the city's four types of space can be compared second by second.</p>
+
+    <div class="controls">
+      <div><span class="lbl">Season</span><span class="seg" id="seasonSeg" role="group" aria-label="Season"></span></div>
+      <div><span class="lbl">Vakit</span><span class="seg" id="vakitSeg" role="group" aria-label="Prayer time"></span></div>
+    </div>
+
+    <div class="stage">
+      <div class="mapcard">
+        <svg id="map" viewBox="0 0 1000 680" role="img" aria-label="Schematic bird's-eye map of Ankara with mosques, loudspeakers, and eleven recorders"></svg>
+        <div class="scrub">
+          <button class="btn" id="play" type="button">Play</button>
+          <input id="time" type="range" min="-900" max="900" step="1" value="-120" aria-label="Time relative to the Ezan">
+          <span class="t" id="tlabel"></span>
+        </div>
+        <div class="scrub" style="padding-top:0">
+          <span class="lbl" style="margin:0">Speed</span>
+          <span class="seg" id="speedSeg" role="group" aria-label="Playback speed"></span>
+        </div>
+      </div>
+
+      <aside class="panel" aria-live="off">
+        <div class="readout">
+          <div class="big" id="rel">−02:00</div>
+          <div class="status" id="status">Before the Ezan</div>
+        </div>
+        <label class="ptitle" for="siteSel" style="display:block">Listening from</label>
+        <select id="siteSel"></select>
+
+        <div class="ptitle">This site across the window, against the other ten</div>
+        <svg id="spark" viewBox="0 0 340 120" style="width:100%;height:auto;display:block" role="img" aria-label="Sound level of the selected site over the window, with the range of the other sites"></svg>
+
+        <div class="ptitle">All sites at this second</div>
+        <div class="bars" id="bars"></div>
+
+        <div class="ptitle">What this site hears now</div>
+        <div class="comp" id="comp"></div>
+        <div class="legend" id="legend"></div>
+      </aside>
+    </div>
+    <p class="howto">The rings around each recorder grow with its sound level. When the Ezan begins, the calls spread from each minaret's loudspeakers a few seconds apart, as they do in the recordings, where three or four minarets often start seconds apart and drift out of sync. Dashed lines mark the centralized broadcast that links the city's mosques to one central mosque.</p>
+  </section>
+
+  <section aria-labelledby="seasons-h">
+    <h2 id="seasons-h">Chapter 5 in four seasons</h2>
+    <p class="sub">The chapter has four parts, one for each season of Ankara. Each part follows the five daily Ezan moments and the sounds that fill them across the city. Select a cell to load it in the map above.</p>
+    <div class="grid" id="sgrid"></div>
+  </section>
+
+  <section aria-labelledby="arch-h">
+    <h2 id="arch-h">From the archive</h2>
+    <p class="sub">Two views of the working material behind these maps.</p>
+
+    <figure>
+      <div class="card"><img src="img/ogle-window-2026-01-13.png" alt="Reaper session showing a thirty-minute recording around the Öğle Ezan on 13 January 2026, with machine-listening labels and the prayer-time marker" loading="lazy" width="1317" height="300"></div>
+      <figcaption>An Öğle window recorded on 13 January 2026 by one AudioMoth recorder. A pretrained audio classification model (PANNs) placed the labels along the top; the prayer-time marker (EZAN TIME Öğle) comes from Diyanet's calculation, not from listening. In a pilot on 208 hours from one site, the model ranked Ezan-like singing as the strongest sound in only 1 of 83 Ezan windows.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="card scroll"><svg id="collage" viewBox="0 0 1000 420" style="min-width:640px;width:100%;height:auto;display:block" role="img" aria-label="Arrangement of the sound collage published with the Urban Geography article"></svg></div>
+      <figcaption>The arrangement of the sound collage published with "Studying the pulses of the city: religious time and sound as method," <em>Urban Geography</em> (2026), <a href="https://doi.org/10.1080/02723638.2026.2633172">doi.org/10.1080/02723638.2026.2633172</a>. Each row is one track of recordings that family members and friends made across Ankara in June and July 2024, placed by its time in the collage; the collage moves from dawn to night and ends with the sela recorded on the night of 15 July 2024. Drawn from the Reaper project file.</figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    Hakkı Ozan Karayiğit · Syracuse University · <a href="mailto:hkarayig@syr.edu">hkarayig@syr.edu</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* ---------- schematic city ---------- */
+  const TYPES = {
+    political: "Political center",
+    religious: "Religious and cultural center",
+    workshop:  "Workshop district",
+    residential: "Residential neighborhood"
+  };
+  const zones = [
+    { type: "political",  label: "POLITICAL CENTER",            d: "M300,250 C330,200 430,190 470,230 C505,265 480,330 420,345 C360,360 285,320 300,250Z", lx: 385, ly: 372 },
+    { type: "religious",  label: "RELIGIOUS AND CULTURAL CENTER", d: "M500,250 C540,205 640,205 675,250 C705,295 670,360 600,370 C535,378 478,315 500,250Z", lx: 590, ly: 197 },
+    { type: "workshop",   label: "WORKSHOP DISTRICT",           d: "M700,95 C760,70 870,90 885,150 C900,210 830,250 765,240 C700,230 650,130 700,95Z", lx: 790, ly: 88 },
+    { type: "residential",label: "RESIDENTIAL",                 d: "M95,380 C130,330 250,340 275,400 C300,460 230,520 160,515 C95,510 60,430 95,380Z", lx: 175, ly: 360 },
+    { type: "residential",label: "RESIDENTIAL",                 d: "M560,430 C610,400 760,405 790,460 C820,520 740,585 650,585 C575,585 515,480 560,430Z", lx: 675, ly: 420 },
+    { type: "residential",label: "RESIDENTIAL",                 d: "M120,110 C170,70 290,85 300,140 C310,195 240,225 180,220 C120,215 80,150 120,110Z", lx: 205, ly: 96 }
+  ];
+  const sites = [
+    { id: 1,  type: "political",  x: 360, y: 285 },
+    { id: 2,  type: "political",  x: 440, y: 300 },
+    { id: 3,  type: "religious",  x: 555, y: 270 },
+    { id: 4,  type: "religious",  x: 662, y: 340 },
+    { id: 5,  type: "religious",  x: 640, y: 255 },
+    { id: 6,  type: "workshop",   x: 760, y: 150 },
+    { id: 7,  type: "workshop",   x: 835, y: 190 },
+    { id: 8,  type: "residential",x: 150, y: 440 },
+    { id: 9,  type: "residential",x: 230, y: 455 },
+    { id: 10, type: "residential",x: 680, y: 505 },
+    { id: 11, type: "residential",x: 200, y: 160 }
+  ];
+  const mosques = [
+    { x: 600, y: 292, central: true, drift: 0 },
+    { x: 395, y: 262, drift: 3 },  { x: 470, y: 330, drift: 6 },
+    { x: 670, y: 290, drift: 2 },  { x: 805, y: 125, drift: 8 },
+    { x: 860, y: 215, drift: 5 },  { x: 120, y: 420, drift: 4 },
+    { x: 255, y: 480, drift: 9 },  { x: 610, y: 470, drift: 3 },
+    { x: 740, y: 545, drift: 7 },  { x: 170, y: 130, drift: 5 },
+    { x: 265, y: 185, drift: 2 }
+  ];
+  const METERS_PER_UNIT = 6;
+
+  const map = document.getElementById("map");
+  el("rect", { x: 0, y: 0, width: 1000, height: 680, fill: css("--card") }, map);
+  // roads
+  const roads = el("g", { fill: "none", stroke: css("--road"), "stroke-width": 7, "stroke-linecap": "round" }, map);
+  ["M40,300 C250,300 400,260 560,280 S860,300 970,260",
+   "M480,40 C470,200 520,360 560,660",
+   "M180,640 C260,520 380,380 480,300 S700,170 900,60",
+   "M60,520 C240,520 400,440 520,420 S820,430 960,520",
+   "M150,40 C190,160 250,300 300,420"].forEach(d => el("path", { d }, roads));
+  // zones
+  zones.forEach(z => el("path", { d: z.d, fill: z.type === "residential" ? css("--zone") : css("--zone-2"), stroke: css("--rule"), "stroke-width": 1.2 }, map));
+  zones.forEach(z => {
+    const t = el("text", { x: z.lx, y: z.ly, "text-anchor": "middle", "font-size": 12, "letter-spacing": 1.4, fill: css("--ink-3"), "font-family": "system-ui,sans-serif" }, map);
+    t.textContent = z.label;
+  });
+  el("text", { x: 985, y: 668, "text-anchor": "end", "font-size": 12, fill: css("--ink-3"), "font-style": "italic" }, map).textContent = "Schematic layout, not to scale";
+
+  // broadcast links
+  const central = mosques[0];
+  const links = el("g", { stroke: css("--ezan"), "stroke-width": 1, "stroke-dasharray": "3 5", opacity: .35 }, map);
+  mosques.slice(1).forEach(m => el("line", { x1: central.x, y1: central.y, x2: m.x, y2: m.y }, links));
+
+  const ripples = el("g", {}, map);
+  const levelRings = el("g", {}, map);
+
+  // mosques + loudspeakers
+  const mg = el("g", {}, map);
+  mosques.forEach(m => {
+    const g = el("g", { transform: `translate(${m.x},${m.y})` }, mg);
+    const s = m.central ? 1.35 : 1;
+    el("path", { d: `M${-9*s},4 A${9*s},${9*s} 0 0 1 ${9*s},4 Z`, fill: css("--ink") }, g);
+    el("rect", { x: 11*s, y: -16*s, width: 3*s, height: 20*s, fill: css("--ink") }, g);
+    el("path", { d: `M${14*s},${-14*s} l${7*s},${-4*s} l0,${9*s} Z`, fill: css("--ezan") }, g); // loudspeaker
+  });
+  const cl = el("text", { x: central.x, y: central.y + 30, "text-anchor": "middle", "font-size": 12, fill: css("--ezan") }, map);
+  cl.textContent = "Central mosque (broadcast source)";
+
+  // recorders
+  const mothG = el("g", {}, map);
+  const mothNodes = sites.map(s => {
+    const g = el("g", { transform: `translate(${s.x},${s.y})`, style: "cursor:pointer" }, mothG);
+    const r = el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 4, fill: css("--moth"), stroke: "#fff", "stroke-width": 1.5 }, g);
+    const t = el("text", { x: 0, y: 4, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#fff" }, g);
+    t.textContent = s.id;
+    g.addEventListener("click", () => { selSite = s.id; siteSel.value = String(s.id); recomputeSel(); draw(); });
+    return { g, r };
+  });
+
+  // map legend
+  const lg = el("g", { transform: "translate(24,600)", "font-size": 12, fill: css("--ink-2") }, map);
+  el("rect", { x: 0, y: -9, width: 14, height: 14, rx: 3, fill: css("--moth") }, lg);
+  el("text", { x: 22, y: 2 }, lg).textContent = "AudioMoth recorder";
+  el("path", { d: "M170,5 A7,7 0 0 1 184,5 Z", fill: css("--ink") }, lg);
+  el("rect", { x: 186, y: -9, width: 2.5, height: 14, fill: css("--ink") }, lg);
+  el("path", { d: "M189,-8 l6,-3 l0,8 Z", fill: css("--ezan") }, lg);
+  el("text", { x: 202, y: 2 }, lg).textContent = "Mosque and loudspeaker";
+  el("line", { x1: 380, y1: -2, x2: 410, y2: -2, stroke: css("--ezan"), "stroke-dasharray": "3 5" }, lg);
+  el("text", { x: 418, y: 2 }, lg).textContent = "Central broadcast";
+
+  /* ---------- illustrative sound model ---------- */
+  const SEASONS = ["Winter", "Spring", "Summer", "Autumn"];
+  const VAKITS = [
+    { k: "Sabah",  g: "dawn" }, { k: "Öğle", g: "noon" }, { k: "İkindi", g: "afternoon" },
+    { k: "Akşam", g: "sunset" }, { k: "Yatsı", g: "night" }
+  ];
+  const COMPS = [
+    { k: "ezan", n: "Ezan", c: css("--ezan") },
+    { k: "traffic", n: "Traffic", c: css("--traffic") },
+    { k: "voices", n: "Voices", c: css("--voices") },
+    { k: "work", n: "Work", c: css("--work") },
+    { k: "birds", n: "Birds", c: css("--birds") }
+  ];
+  // base levels (dB) by type and vakit index: [traffic, voices, work, birds]
+  const BASE = {
+    political:  [[44,36,20,34],[64,56,30,30],[65,55,30,30],[60,52,24,30],[50,44,20,24]],
+    religious:  [[40,38,20,40],[58,58,26,34],[57,54,26,34],[54,52,22,32],[46,46,18,24]],
+    workshop:   [[38,30,30,32],[56,50,66,28],[56,50,67,28],[50,42,46,26],[40,34,26,22]],
+    residential:[[36,32,18,44],[48,48,22,38],[50,50,22,38],[50,52,20,34],[42,44,16,26]]
+  };
+  const SEASON_ADJ = [ // [traffic, voices, work, birds]
+    [1,-4,0,-14], [0,0,0,6], [0,4,0,2], [0,-1,0,-6]
+  ];
+  const EZAN_DUR = [240, 175, 175, 165, 180];
+
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const N = 1801, T0 = -900;
+  const dbSum = arr => 10 * Math.log10(arr.reduce((a, v) => a + Math.pow(10, v / 10), 0));
+
+  let season = 1, vakit = 0, selSite = 6;
+  let LV = [], COMP = [];  // LV[site][i] total dB; COMP[site][i] = [ezan,traffic,voices,work,birds]
+
+  function ezanGate(t, dur) {
+    if (t < 0 || t > dur) return 0;
+    // phrases of about 7 s with 3 s pauses, softer attack and release
+    const ph = (t % 10);
+    const on = ph < 7 ? Math.sin(Math.PI * Math.min(1, ph / 7)) : 0.04;
+    const edge = Math.min(1, t / 3, (dur - t) / 3);
+    return Math.max(0.0001, on * edge);
+  }
+
+  function compute() {
+    LV = []; COMP = [];
+    sites.forEach((s, si) => {
+      const r = rng(1000 * season + 100 * vakit + s.id);
+      const base = BASE[s.type][vakit].map((v, k) => v + SEASON_ADJ[season][k] + (r() - .5) * 4);
+      // vehicle and voice events
+      const events = [];
+      const rate = s.type === "residential" ? 0.012 : 0.03;
+      for (let i = 0; i < N; i++) if (r() < rate) events.push({ t: T0 + i, a: 4 + r() * 9, w: 3 + r() * 6, k: r() < .7 ? 1 : 2 });
+      const lv = new Float32Array(N), comp = [];
+      // ezan sources
+      const srcs = mosques.map(m => {
+        const d = Math.max(40, Math.hypot(m.x - s.x, m.y - s.y) * METERS_PER_UNIT);
+        return { L: (m.central ? 104 : 108) - 20 * Math.log10(d) - 0.004 * d, drift: m.drift };
+      });
+      const dur = EZAN_DUR[vakit];
+      for (let i = 0; i < N; i++) {
+        const t = T0 + i;
+        const slow = Math.sin(t / 47 + s.id) * 1.6 + Math.sin(t / 13.7 + s.id * 2) * 0.9;
+        const c = [0, base[0] + slow, base[1] + slow * .6, base[2] + Math.sin(t / 29 + s.id) * 2.2, base[3] + Math.sin(t / 7 + s.id) * 2.5];
+        for (const e of events) { const dt = t - e.t; if (Math.abs(dt) < 3 * e.w) c[e.k] = dbSum([c[e.k], c[e.k] + e.a * Math.exp(-(dt * dt) / (2 * e.w * e.w)) - 3]); }
+        let ez = [];
+        for (const sr of srcs) { const g = ezanGate(t - sr.drift, dur); if (g > 0.001) ez.push(sr.L + 10 * Math.log10(g)); }
+        c[0] = ez.length ? dbSum(ez) : -20;
+        lv[i] = dbSum(c);
+        comp.push(c);
+      }
+      LV.push(lv); COMP.push(comp);
+    });
+  }
+
+  /* ---------- panel ---------- */
+  const siteSel = document.getElementById("siteSel");
+  sites.forEach(s => { const o = document.createElement("option"); o.value = s.id; o.textContent = `Site ${s.id} · ${TYPES[s.type]}`; siteSel.appendChild(o); });
+  siteSel.value = String(selSite);
+  siteSel.addEventListener("change", () => { selSite = +siteSel.value; recomputeSel(); draw(); });
+
+  const spark = document.getElementById("spark");
+  let sparkCursor;
+  function recomputeSel() {
+    spark.innerHTML = "";
+    const W = 340, H = 120, P = { l: 26, r: 6, t: 8, b: 18 };
+    const x = i => P.l + (i / (N - 1)) * (W - P.l - P.r);
+    const y = v => P.t + (1 - (v - 30) / 60) * (H - P.t - P.b);
+    // ezan span
+    const dur = EZAN_DUR[vakit];
+    el("rect", { x: x(900), y: P.t, width: x(900 + dur) - x(900), height: H - P.t - P.b, fill: css("--ezan-soft") }, spark);
+    [40, 60, 80].forEach(v => {
+      el("line", { x1: P.l, x2: W - P.r, y1: y(v), y2: y(v), stroke: css("--rule"), "stroke-width": .6 }, spark);
+      el("text", { x: P.l - 4, y: y(v) + 3, "text-anchor": "end", "font-size": 8.5, fill: css("--ink-3") }, spark).textContent = v;
+    });
+    el("text", { x: 2, y: P.t + 6, "font-size": 8.5, fill: css("--ink-3") }, spark).textContent = "dB";
+    // band of other sites (min-max, 5 s steps)
+    const idx = sites.findIndex(s => s.id === selSite);
+    let up = "", lo = "";
+    for (let i = 0; i < N; i += 5) {
+      let mn = 999, mx = -999;
+      LV.forEach((l, k) => { if (k !== idx) { mn = Math.min(mn, l[i]); mx = Math.max(mx, l[i]); } });
+      up += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(mx).toFixed(1);
+      lo = "L" + x(i).toFixed(1) + "," + y(mn).toFixed(1) + lo;
+    }
+    el("path", { d: up + lo + "Z", fill: "#cfc8b8", opacity: .55 }, spark);
+    let p = "";
+    for (let i = 0; i < N; i += 3) p += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(LV[idx][i]).toFixed(1);
+    el("path", { d: p, fill: "none", stroke: css("--sel"), "stroke-width": 1.4 }, spark);
+    [["−15", 0], ["Ezan", 900], ["+15 min", 1800]].forEach(([t, i]) => el("text", { x: x(i), y: H - 4, "text-anchor": i === 0 ? "start" : i === 1800 ? "end" : "middle", "font-size": 8.5, fill: css("--ink-3") }, spark).textContent = t);
+    sparkCursor = el("line", { y1: P.t, y2: H - P.b, stroke: css("--ink"), "stroke-width": 1 }, spark);
+    sparkCursor._x = x;
+  }
+
+  const barsEl = document.getElementById("bars");
+  const compEl = document.getElementById("comp");
+  document.getElementById("legend").innerHTML = COMPS.map(c => `<span><i style="background:${c.c}"></i>${c.n}</span>`).join("");
+
+  /* ---------- controls ---------- */
+  function seg(id, items, get, set) {
+    const host = document.getElementById(id);
+    items.forEach((lab, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+      b.addEventListener("click", () => { set(i); sync(); });
+      host.appendChild(b);
+    });
+    return () => [...host.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === get())));
+  }
+  const speeds = [15, 30, 60];
+  let speedIdx = 1;
+  const syncSeason = seg("seasonSeg", SEASONS, () => season, i => { season = i; compute(); recomputeSel(); });
+  const syncVakit = seg("vakitSeg", VAKITS.map(v => v.k), () => vakit, i => { vakit = i; compute(); recomputeSel(); });
+  const syncSpeed = seg("speedSeg", speeds.map(s => s + "×"), () => speedIdx, i => { speedIdx = i; });
+
+  // season grid
+  const sgrid = document.getElementById("sgrid");
+  sgrid.appendChild(Object.assign(document.createElement("div"), { className: "h" }));
+  VAKITS.forEach(v => { const d = document.createElement("div"); d.className = "h"; d.innerHTML = `${v.k}<small>${v.g}</small>`; sgrid.appendChild(d); });
+  const cells = [];
+  SEASONS.forEach((s, si) => {
+    const h = document.createElement("div"); h.className = "rowh"; h.textContent = s; sgrid.appendChild(h);
+    VAKITS.forEach((v, vi) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.textContent = `${v.k}`; b.setAttribute("aria-label", `${s}, ${v.k}`);
+      b.addEventListener("click", () => {
+        season = si; vakit = vi; compute(); recomputeSel(); sync();
+        tNow = -120; document.getElementById("map-h").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        if (!reduce) setPlaying(true);
+      });
+      sgrid.appendChild(b); cells.push({ b, si, vi });
+    });
+  });
+  function sync() {
+    syncSeason(); syncVakit(); syncSpeed();
+    cells.forEach(c => c.b.setAttribute("aria-current", String(c.si === season && c.vi === vakit)));
+    draw();
+  }
+
+  /* ---------- animation ---------- */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const timeIn = document.getElementById("time");
+  const playBtn = document.getElementById("play");
+  let tNow = -120, playing = false, last = 0;
+  function setPlaying(p) { playing = p; playBtn.textContent = p ? "Pause" : "Play"; if (p) { last = performance.now(); requestAnimationFrame(tick); } }
+  playBtn.addEventListener("click", () => setPlaying(!playing));
+  timeIn.addEventListener("input", () => { tNow = +timeIn.value; draw(); });
+  function tick(now) {
+    if (!playing) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    tNow += dt * speeds[speedIdx];
+    if (tNow > 900) tNow = -900;
+    draw();
+    requestAnimationFrame(tick);
+  }
+  const fmt = s => { const a = Math.abs(Math.round(s)); return (s < 0 ? "−" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); };
+
+  function draw() {
+    const i = Math.max(0, Math.min(N - 1, Math.round(tNow - T0)));
+    timeIn.value = Math.round(tNow);
+    const dur = EZAN_DUR[vakit];
+    const inEzan = tNow >= 0 && tNow <= dur + 9;
+    document.getElementById("tlabel").textContent = `${fmt(tNow)} · ${VAKITS[vakit].k}, ${SEASONS[season].toLowerCase()}`;
+    document.getElementById("rel").textContent = fmt(tNow);
+    const st = document.getElementById("status");
+    st.textContent = tNow < 0 ? "Before the Ezan" : inEzan ? "Ezan sounding" : "After the Ezan";
+    st.className = "status" + (inEzan ? " on" : "");
+
+    // level rings
+    levelRings.innerHTML = "";
+    sites.forEach((s, k) => {
+      const v = LV[k][i];
+      const r = 10 + Math.max(0, v - 30) * 0.62;
+      const sel = s.id === selSite;
+      el("circle", { cx: s.x, cy: s.y, r, fill: sel ? css("--sel-soft") : "rgba(47,111,69,.10)", stroke: sel ? css("--sel") : css("--moth"), "stroke-width": sel ? 2 : 1, opacity: .9 }, levelRings);
+      mothNodes[k].r.setAttribute("fill", sel ? css("--sel") : css("--moth"));
+    });
+    // ezan ripples
+    ripples.innerHTML = "";
+    if (tNow >= 0 && tNow <= dur + 12) {
+      mosques.forEach(m => {
+        const tm = tNow - m.drift;
+        if (tm < 0 || tm > dur) return;
+        for (let k = 0; k < 3; k++) {
+          const ph = ((tm + k * 1.2) % 3.6) / 3.6;
+          el("circle", { cx: m.x, cy: m.y, r: 8 + ph * (m.central ? 120 : 80), fill: "none", stroke: css("--ezan"), "stroke-width": 1.6, opacity: (1 - ph) * .55 }, ripples);
+        }
+      });
+    }
+    if (sparkCursor) { const x = sparkCursor._x(i); sparkCursor.setAttribute("x1", x); sparkCursor.setAttribute("x2", x); }
+
+    // bars
+    const selIdx = sites.findIndex(s => s.id === selSite);
+    const ref = LV[selIdx][i];
+    barsEl.innerHTML = sites.map((s, k) => {
+      const v = LV[k][i], sel = s.id === selSite;
+      const w = Math.max(2, Math.min(100, (v - 30) / 60 * 100));
+      const diff = sel ? "" : ` (${v - ref >= 0 ? "+" : "−"}${Math.abs(v - ref).toFixed(0)})`;
+      return `<span class="nm${sel ? " sel" : ""}">Site ${s.id}</span><span class="tr"><span class="fl${sel ? " sel" : ""}" style="width:${w}%"></span></span><span class="v">${v.toFixed(0)} dB${diff}</span>`;
+    }).join("");
+
+    // composition
+    const c = COMP[selIdx][i], pw = c.map(v => Math.pow(10, v / 10)), tot = pw.reduce((a, b) => a + b, 0);
+    compEl.innerHTML = COMPS.map((cc, k) => `<span title="${cc.n} ${Math.round(pw[k] / tot * 100)}%" style="width:${(pw[k] / tot * 100).toFixed(2)}%;background:${cc.c}"></span>`).join("");
+  }
+
+  compute(); recomputeSel(); sync();
+  if (!reduce) setPlaying(true);
+
+  /* ---------- collage arrangement (from the Reaper project) ---------- */
+  const rows = [
+    ["9 Jun, 04:14", 0, [[20, 15]]],
+    ["17 Jun, 04:15", 0, [[0, 22]]],
+    ["28 Jun, 12:05 · 1 Jul, 13:26", 1, [[48, 2.5], [71.5, 4], [75, 3.5], [78, 11]]],
+    ["12 Jul, 13:15", 1, [[39, 4], [43, 4], [50, 4.5], [54, 5], [58, 3.5], [64, 9]]],
+    ["12 Jul, 13:00", 1, [[34, 27], [61, 5], [66, 7]]],
+    ["12 Jul, 13:17", 1, [[34, 6], [49.5, 5], [58, 3.5], [64, 9]]],
+    ["28 Jun, 13:04", 0, [[102, 28], [135, 17]]],
+    ["28 Jun, 13:05", 0, [[113.5, 16.5], [139, 15]]],
+    ["28 Jun, 13:17", 0, [[123.5, 24], [150, 5]]],
+    ["28 Jun, 13:09", 0, [[89, 9.8], [92.1, 36.9]]],
+    ["7 Jul, 16:56", 0, [[152, 31], [192, 24], [209.5, 1.2]]],
+    ["17 Jun, 16:28", 0, [[173.5, 12.5], [184, 24]]],
+    ["17 Jun, 20:25", 0, [[217, 3], [220, 14], [232, 8.5], [240, 30.7]]],
+    ["6 Jul, 20:27", 0, [[218, 9], [233, 7.5], [240, 26.4]]],
+    ["28 Jun, 20:27", 0, [[213, 7], [224, 10], [233, 7.5], [240, 31.5]]],
+    ["27 Jun, 00:45", 1, [[262, 9], [278, 12], [322.5, 26], [367, 23.3]]],
+    ["27 Jun, 23:27", 1, [[268, 21.5], [286, 36], [315, 14.5], [333, 42.4]]],
+    ["late Jun", 1, [[255, 16], [276, 9]]],
+    ["15 Jul, night", 1, [[387, 21.5], [406, 13], [419, 21.4]]],
+    ["15 Jul, 00:13", 1, [[396, 12.5], [406, 12.2]]],
+    ["16 Jul, 00:13", 1, [[403, 5.5], [406, 17]]]
+  ];
+  const cs = document.getElementById("collage");
+  const L = 150, R = 985, TOP = 30, RH = 17, MAXT = 450;
+  const cx = t => L + (t / MAXT) * (R - L);
+  el("rect", { x: 0, y: 0, width: 1000, height: 420, fill: css("--card") }, cs);
+  for (let t = 0; t <= MAXT; t += 30) {
+    el("line", { x1: cx(t), x2: cx(t), y1: TOP - 6, y2: TOP + rows.length * RH, stroke: css("--rule"), "stroke-width": t % 60 ? .4 : .8 }, cs);
+    if (t % 60 === 0) el("text", { x: cx(t), y: TOP - 10, "text-anchor": "middle", "font-size": 11, fill: css("--ink-3") }, cs).textContent = `${t / 60}:00`;
+  }
+  rows.forEach(([lab, sela, items], k) => {
+    const y = TOP + k * RH;
+    el("text", { x: L - 10, y: y + 11, "text-anchor": "end", "font-size": 11, fill: css("--ink-2") }, cs).textContent = lab;
+    items.forEach(([p, l]) => el("rect", { x: cx(p), y: y + 2, width: Math.max(2, cx(p + l) - cx(p)), height: RH - 5, rx: 2, fill: sela ? css("--sel") : css("--ezan"), opacity: .85 }, cs));
+  });
+  const ly = TOP + rows.length * RH + 24;
+  el("rect", { x: L, y: ly - 9, width: 12, height: 10, rx: 2, fill: css("--ezan") }, cs);
+  el("text", { x: L + 18, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs).textContent = "Ezan recording";
+  el("rect", { x: L + 140, y: ly - 9, width: 12, height: 10, rx: 2, fill: css("--sel") }, cs);
+  el("text", { x: L + 158, y: ly, "font-size": 11.5, fill: css("--ink-2") }, cs).textContent = "Sela recording";
+  el("text", { x: R, y: ly, "text-anchor": "end", "font-size": 11.5, fill: css("--ink-3") }, cs).textContent = "Minutes into the collage · dates in 2024";
+})();
+</script>
+</body>
+</html>
